@@ -199,6 +199,8 @@ func (r *Runner) handlePeriodicJobResponse(ui terminal.UI, job *api.Job) {
 	if job.Periodic != nil && job.Periodic.TimeZone != nil {
 		loc, err := time.LoadLocation(*job.Periodic.TimeZone)
 		if err != nil {
+			ui.Warning(fmt.Sprintf("Invalid time zone: %v", err))
+		} else {
 			now := time.Now().In(loc)
 			next, err := job.Periodic.Next(now)
 			if err != nil {

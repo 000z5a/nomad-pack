@@ -440,7 +440,7 @@ func formatDryRun(resp *api.JobPlanResponse, job *api.Job, ui terminal.UI) {
 	}
 
 	next := resp.NextPeriodicLaunch
-	if job.IsPeriodic() && next.IsZero() && !job.IsParameterized() {
+	if job.IsPeriodic() && !next.IsZero() && !job.IsParameterized() {
 		loc, err := getLocation(job.Periodic)
 		ui.Output("")
 		if err != nil {
