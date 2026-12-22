@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"os"
 	"path"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -75,6 +76,38 @@ func TestAddRegistry(t *testing.T) {
 
 	expected := len(listAllTestPacks(t, cacheDir))
 	must.Eq(t, expected, len(registry.Packs))
+}
+
+func TestAddRegistryAppendsLatestLog(t *testing.T) {
+	t.Parallel()
+
+	for _, target := range []string{"", "simple_raw_exec"} {
+		t.Run("target="+target, func(t *testing.T) {
+			cacheDir := t.TempDir()
+			cache, err := NewCache(&CacheConfig{
+				Path:   cacheDir,
+				Logger: NewTestLogger(t),
+			})
+			must.NoError(t, err)
+
+			const adds = 3
+			for range adds {
+				opts := testAddOpts("latest-log")
+				opts.PackName = target
+				_, err := cache.Add(opts)
+				must.NoError(t, err)
+			}
+
+			logs, err := filepath.Glob(filepath.Join(cacheDir, "latest-log", "latest", "*", "latest.log"))
+			must.NoError(t, err)
+			must.SliceNotEmpty(t, logs)
+			for _, log := range logs {
+				content, err := os.ReadFile(log)
+				must.NoError(t, err)
+				must.Eq(t, adds, strings.Count(string(content), "SHA "), must.Sprint(log))
+			}
+		})
+	}
 }
 
 func TestAddRegistryPacksAtMultipleRefs(t *testing.T) {

@@ -264,12 +264,12 @@ func (c *Cache) removePreviousLatest(opts *AddOpts) (err error) {
 // later - will get copied back later
 func (c *Cache) backupLatestLogFile(opts *AddOpts) (err error) {
 	logger := c.cfg.Logger
-	latestLogFilePath := path.Join(opts.RegistryPath(), "latest.log")
+	latestLogFilePath := path.Join(opts.PackPath(), "latest.log")
 
 	_, err = os.Stat(latestLogFilePath)
 	if err == nil {
-		// TODO: Verify this works as expected
-		err = filesystem.CopyFile(latestLogFilePath, path.Join(c.clonePath(), opts.PackDir(), "latest.log"), logger)
+		// The cloned pack is copied to the cache after the previous latest is removed.
+		err = filesystem.CopyFile(latestLogFilePath, path.Join(opts.clonedPackPath(c), "latest.log"), logger)
 		if err != nil {
 			logger.ErrorWithContext(err, "error backing up latest log", c.ErrorContext.GetAll()...)
 			return err

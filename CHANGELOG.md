@@ -17,6 +17,7 @@ IMPROVEMENTS:
 * variable: Fixed variable file overrides (last supplied wins) [[GH-851](https://github.com/hashicorp/nomad-pack/pull/851)]
 
 BUG FIXES:
+* cache: Fixed `latest.log` losing its previous entries when the latest ref is downloaded again
 * cli: Fix panic when calling status command with namespace wildcard [[GH-827](https://github.com/hashicorp/nomad-pack/pull/854)]
 * pack: Preserve pack metadata injection for job templates with top-level HCL blocks such as `locals`
 * cli: Fix `--ref` flag to support branch names with slashes and added documentation [[GH-891](https://github.com/hashicorp/nomad-pack/pull/891)]
